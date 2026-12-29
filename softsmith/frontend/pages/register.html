@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <div class="auth-panel">
+      <a class="brand" href="../index.html">
+        <img class="brand-logo brand-logo-light" src="../assets/softsmith.png" width="34" height="34" alt="Logo SoftSmith" />
+        <img class="brand-logo brand-logo-dark" src="../assets/softsmith-dark.png" width="34" height="34" alt="Logo SoftSmith" />
+        <span>SoftSmith</span>
+      </a>
+      <h1>Daftar Akun Toko</h1>
+      <p>Siapkan ruang kerja inventori dan kasir terpisah untuk usaha Anda.</p>
+      <form id="registerForm">
+        <div class="field">
+          <label for="nama">Nama Pemilik</label>
+          <input id="nama" name="nama" type="text" class="input" required minlength="2" placeholder="Nama lengkap" />
+        </div>
+        <div class="field">
+          <label for="namaUsaha">Nama Usaha</label>
+          <input id="namaUsaha" name="namaUsaha" type="text" class="input" required minlength="2" placeholder="Contoh: Toko Sumber Rezeki" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" class="input" required placeholder="email@contoh.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" class="input" required minlength="8" autocomplete="new-password" />
+            <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Tampilkan password" aria-pressed="false"></button>
+          </div>
+          <span class="field-hint" id="strengthHint">Minimal 8 karakter.</span>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Konfirmasi Password</label>
+          <div class="password-wrap">
+            <input id="confirmPassword" name="confirmPassword" type="password" class="input" required minlength="8" autocomplete="new-password" />
+            <button type="button" class="password-toggle" data-password-toggle="confirmPassword" aria-label="Tampilkan konfirmasi password" aria-pressed="false"></button>
+          </div>
+        </div>
+        <div id="registerError" class="field-error" role="alert"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="registerBtn">Buat Akun Toko</button>
+      </form>
+      <p style="margin:18px 0 0;text-align:center;">
+        Sudah punya akun? <a href="login.html">Masuk</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script>
+    window.AuthGuard.redirectIfAuthenticated('dashboard.html');
+    window.HDD.attachPasswordToggles(document);
+
+    const passInput = document.getElementById('password');
+    const strengthHint = document.getElementById('strengthHint');
+    passInput.addEventListener('input', () => {
+      const v = passInput.value;
+      const score = (v.length >= 8 ? 1 : 0) + (/[0-9]/.test(v) ? 1 : 0) + (/[A-Z]/.test(v) ? 1 : 0) + (/[^A-Za-z0-9]/.test(v) ? 1 : 0);
+      strengthHint.textContent = v.length < 8 ? 'Minimal 8 karakter.' : score >= 3 ? 'Kekuatan password: kuat.' : 'Kekuatan password: cukup (tambahkan angka atau huruf besar).';
+    });
+
+    const form = document.getElementById('registerForm');
+    const errEl = document.getElementById('registerError');
+    const btn = document.getElementById('registerBtn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.textContent = '';
+      const fd = new FormData(form);
+      if (fd.get('password') !== fd.get('confirmPassword')) {
+        errEl.textContent = 'Konfirmasi password tidak cocok.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Mendaftarkan...';
+      try {
+        const data = await window.SoftSmithAPI.request('/api/auth/register', {
+          method: 'POST',
+          skipRedirect: true,
+          body: JSON.stringify({
+            nama: fd.get('nama'),
+            namaUsaha: fd.get('namaUsaha'),
+            email: fd.get('email'),
+            password: fd.get('password'),
+          }),
+        });
+        window.SoftSmithAPI.saveSession(data);
+        location.href = 'dashboard.html';
+      } catch (err) {
+        errEl.textContent = err.message;
+        window.HDD.toast(err.message, 'err');
+        btn.disabled = false;
+        btn.textContent = 'Buat Akun Toko';
+      }
+    });
+  </script>
+</body>
+</html>

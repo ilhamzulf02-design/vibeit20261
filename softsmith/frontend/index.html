@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>SoftSmith | Manajemen Stok, FEFO, dan Keuangan UMKM — Gratis</title>
+  <meta name="description" content="SoftSmith membantu pemilik toko kecil mencatat stok per batch, mengelola kedaluwarsa dengan FEFO otomatis, dan menghitung laba bersih harian. Gratis, tanpa install, bisa dipakai dari HP." />
+  <meta name="keywords" content="aplikasi stok UMKM, FEFO, kasir toko, manajemen inventori, laporan laba, kedaluwarsa obat, toko kelontong, aplikasi gratis" />
+  <meta name="author" content="SoftSmith" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://softsmith.id/" />
+
+  <meta name="theme-color" content="#e0784a" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="assets/favicon.ico" sizes="any" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SoftSmith" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:title" content="SoftSmith | Manajemen Stok, FEFO, dan Keuangan UMKM — Gratis" />
+  <meta property="og:description" content="Aplikasi inventori per batch, kasir FEFO otomatis, dan laporan laba real-time untuk toko kecil. Gratis, tanpa install." />
+  <meta property="og:image" content="https://softsmith.id/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://softsmith.id/" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SoftSmith | Manajemen Stok, FEFO, dan Keuangan UMKM — Gratis" />
+  <meta name="twitter:description" content="Aplikasi inventori per batch, kasir FEFO otomatis, dan laporan laba real-time untuk toko kecil." />
+  <meta name="twitter:image" content="https://softsmith.id/assets/og-cover.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/prd.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://softsmith.id/#org",
+        "name": "SoftSmith",
+        "url": "https://softsmith.id/",
+        "logo": "https://softsmith.id/assets/softsmith.png"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://softsmith.id/#app",
+        "name": "SoftSmith",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Aplikasi manajemen stok per batch dengan FEFO otomatis, kasir, dan laporan keuangan untuk UMKM. Gratis.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR",
+          "availability": "https://schema.org/InStock"
+        },
+        "publisher": { "@id": "https://softsmith.id/#org" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://softsmith.id/#faq",
+        "mainEntity": [
+          { "@type": "Question", "name": "Apakah SoftSmith benar-benar gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Ya. SoftSmith gratis untuk digunakan. Semua fitur inti terbuka tanpa biaya dan tanpa kartu kredit: catat produk, batch, penjualan, peringatan kedaluwarsa, dan laporan laba." } },
+          { "@type": "Question", "name": "Apakah data toko saya aman?", "acceptedAnswer": { "@type": "Answer", "text": "Data disimpan di server yang diakses lewat HTTPS terenkripsi. Anda bisa mengunduh seluruh laporan dalam format CSV kapan saja sebagai cadangan." } },
+          { "@type": "Question", "name": "Bisakah dipakai di HP biasa?", "acceptedAnswer": { "@type": "Answer", "text": "Bisa. SoftSmith berjalan di browser HP, tablet, dan laptop tanpa perlu install aplikasi. Cukup buka situs dan masuk dengan akun toko Anda." } },
+          { "@type": "Question", "name": "Apakah perlu install aplikasi?", "acceptedAnswer": { "@type": "Answer", "text": "Tidak. SoftSmith berbasis web, jadi cukup buka di browser. Anda bisa menambahkannya ke layar utama HP seperti aplikasi biasa." } },
+          { "@type": "Question", "name": "Bagaimana FEFO bekerja di SoftSmith?", "acceptedAnswer": { "@type": "Answer", "text": "Setiap kali Anda mencatat penjualan, sistem otomatis memotong batch dengan tanggal kedaluwarsa paling dekat lebih dulu. Anda tidak perlu memilih batch manual." } },
+          { "@type": "Question", "name": "Apakah data bisa diekspor?", "acceptedAnswer": { "@type": "Answer", "text": "Ya. Laporan penjualan dan stok dapat diunduh dalam format CSV untuk diolah di Excel atau dibagikan ke rekan kerja." } },
+          { "@type": "Question", "name": "Bisakah untuk lebih dari satu toko?", "acceptedAnswer": { "@type": "Answer", "text": "Saat ini satu akun untuk satu toko. Jika Anda butuh dukungan multi-toko, kirim lewat Kotak Saran agar bisa kami pertimbangkan." } },
+          { "@type": "Question", "name": "Apakah ada pelatihan atau bantuan?", "acceptedAnswer": { "@type": "Answer", "text": "Ada panduan singkat di dalam aplikasi dan Anda bisa mengirim pertanyaan lewat Kotak Saran di halaman ini tanpa perlu masuk terlebih dahulu." } }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+  <header class="landing-nav">
+    <div class="container landing-nav-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo brand-logo-light" src="assets/softsmith.png" width="34" height="34" alt="Logo SoftSmith" fetchpriority="high" />
+        <img class="brand-logo brand-logo-dark" src="assets/softsmith-dark.png" width="34" height="34" alt="Logo SoftSmith" />
+        <span>SoftSmith</span>
+      </a>
+
+      <nav class="landing-links" id="landingLinks" aria-label="Navigasi utama">
+        <a href="#alur-kerja">Alur Kerja</a>
+        <a href="#cara-mulai">Cara Mulai</a>
+        <a href="#demo-scanner">Coba Scanner</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kotak-saran">Kotak Saran</a>
+      </nav>
+
+      <button type="button" class="btn-icon landing-menu-btn" id="landingMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="landingLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="landing-nav-actions">
+        <button type="button" class="btn-icon" id="landingThemeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="pages/login.html">Masuk</a>
+        <button type="button" class="btn btn-primary btn-sm" id="ctaButton" data-open-signup>Buat Akun Toko</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Catat stok, pantau tanggal kedaluwarsa, dan hitung laba toko dari satu layar.</h1>
+          <p>SoftSmith membantu pemilik toko kecil mengelola batch barang keluar dengan urutan FEFO, merekam penjualan harian, dan menerima peringatan stok sebelum habis atau lewat tanggal.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="heroSignupBtn" data-open-signup>Daftarkan Toko Gratis</button>
+            <a class="btn btn-secondary" href="#demo-scanner">Uji Bunyi Scanner</a>
+          </div>
+          <p class="hero-microcopy">Gratis · Tanpa kartu kredit · Siap dalam 2 menit</p>
+        </div>
+        <aside class="panel" aria-label="Ringkasan kemampuan utama">
+          <div class="panel-header" style="margin-bottom:10px;">
+            <strong style="font-size:0.95rem;"><span class="bracket-note">{</span> Alur Inti Toko <span class="bracket-note">}</span></strong>
+          </div>
+          <ul class="feature-list" style="border-top:0;">
+            <li style="padding-top:8px;">
+              <strong>Restock per tanggal</strong>
+              <span>Catat jumlah masuk, tanggal restock, harga beli, dan tanggal kedaluwarsa.</span>
+            </li>
+            <li>
+              <strong>Kasir FEFO otomatis</strong>
+              <span>Setiap penjualan otomatis mengurangi batch yang paling dekat kedaluwarsa.</span>
+            </li>
+            <li style="border-bottom:0;padding-bottom:4px;">
+              <strong>Laba bersih real-time</strong>
+              <span>Hitung omzet, HPP, biaya operasional, dan unduh laporan CSV kapan saja.</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="alur-kerja">
+      <div class="container feature-ledger">
+        <div class="section-heading" style="margin:0;">
+          <h2>Dibangun mengikuti pekerjaan harian penjaga toko.</h2>
+          <p>Tidak ada fitur hiasan. Setiap halaman langsung terhubung ke stok barang, catatan kas, dan peringatan dini.</p>
+        </div>
+        <ul class="feature-list">
+          <li>
+            <strong>Scan barcode lewat kamera atau ketik manual</strong>
+            <span>Dipakai di tambah produk, restock, dan kasir dengan umpan balik suara Web Audio.</span>
+          </li>
+          <li>
+            <strong>Peringatan stok menipis dan kedaluwarsa</strong>
+            <span>Atur batas hari dan stok minimum toko, pantau badge di navigasi dan email harian.</span>
+          </li>
+          <li>
+            <strong>Asisten AI berbasis data toko</strong>
+            <span>Tanyakan produk hampir expired, saran diskon 10 sampai 50 persen, dan saran restock dari transaksi asli.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="cara-mulai">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Mulai dalam 3 langkah.</h2>
+          <p>Tidak perlu training. Kalau Anda bisa kirim WhatsApp, Anda bisa pakai SoftSmith.</p>
+        </div>
+        <ol class="steps-grid">
+          <li class="step-card">
+            <span class="step-num">1</span>
+            <strong>Buat akun toko</strong>
+            <p>Isi nama usaha, email, dan password. Selesai dalam 2 menit.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">2</span>
+            <strong>Restock produk pertama</strong>
+            <p>Masukkan produk, tanggal restock, tanggal kedaluwarsa, harga beli, dan jumlah.</p>
+          </li>
+          <li class="step-card">
+            <span class="step-num">3</span>
+            <strong>Mulai jualan</strong>
+            <p>Kasir FEFO langsung jalan. Laba harian muncul otomatis di dashboard.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="demo-scanner">
+      <div class="container hero-grid">
+        <div>
+          <h2 style="margin:0 0 10px;font-size:1.65rem;letter-spacing:-0.02em;">Coba scanner dan suara deteksi barcode.</h2>
+          <p style="margin:0 0 16px;color:var(--muted);">Aktifkan kamera pada browser yang mendukung BarcodeDetector, atau tekan tombol uji suara untuk memastikan bunyi beep bekerja di perangkat kasir Anda. Pengaturan suara disimpan di browser.</p>
+          <button type="button" class="btn btn-secondary" id="testBeepBtn">Uji Suara Beep</button>
+        </div>
+        <div class="panel">
+          <div id="landingScanner"></div>
+          <p class="field-hint" id="landingScanOutput" style="margin:12px 0 0;">Hasil deteksi barcode akan tampil di sini.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container faq-container">
+        <div class="section-heading">
+          <h2>Pertanyaan yang sering diajukan.</h2>
+          <p>Belum ketemu jawabannya? Kirim di <a href="#kotak-saran">Kotak Saran</a> di bawah.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Apakah SoftSmith benar-benar gratis?</summary>
+            <p>Ya. SoftSmith gratis untuk digunakan. Semua fitur inti terbuka tanpa biaya dan tanpa kartu kredit: catat produk, batch, penjualan, peringatan kedaluwarsa, dan laporan laba.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah data toko saya aman?</summary>
+            <p>Data disimpan di server yang diakses lewat HTTPS terenkripsi. Anda bisa mengunduh seluruh laporan dalam format CSV kapan saja sebagai cadangan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bisakah dipakai di HP biasa?</summary>
+            <p>Bisa. SoftSmith berjalan di browser HP, tablet, dan laptop tanpa perlu install aplikasi. Cukup buka situs dan masuk dengan akun toko Anda.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah perlu install aplikasi?</summary>
+            <p>Tidak. SoftSmith berbasis web, jadi cukup buka di browser. Anda bisa menambahkannya ke layar utama HP seperti aplikasi biasa.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana FEFO bekerja di SoftSmith?</summary>
+            <p>Setiap kali Anda mencatat penjualan, sistem otomatis memotong batch dengan tanggal kedaluwarsa paling dekat lebih dulu. Anda tidak perlu memilih batch manual.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah data bisa diekspor?</summary>
+            <p>Ya. Laporan penjualan dan stok dapat diunduh dalam format CSV untuk diolah di Excel atau dibagikan ke rekan kerja.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bisakah untuk lebih dari satu toko?</summary>
+            <p>Saat ini satu akun untuk satu toko. Jika Anda butuh dukungan multi-toko, kirim lewat Kotak Saran agar bisa kami pertimbangkan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apakah ada pelatihan atau bantuan?</summary>
+            <p>Ada panduan singkat di dalam aplikasi dan Anda bisa mengirim pertanyaan lewat Kotak Saran di halaman ini tanpa perlu masuk terlebih dahulu.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-label="Ajakan mendaftar">
+      <div class="container cta-band-inner">
+        <div>
+          <h2>Mulai kelola stok toko Anda hari ini.</h2>
+          <p>Gratis, tanpa kartu kredit, siap pakai dalam 2 menit.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-open-signup>Daftarkan Toko Gratis</button>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="kotak-saran">
+      <div class="container" style="max-width:680px;">
+        <div class="section-heading">
+          <h2>Kotak Saran</h2>
+          <p>Temukan kendala atau butuh fitur tertentu untuk toko Anda? Kirim saran tanpa harus masuk terlebih dahulu.</p>
+        </div>
+        <form id="landingFeedbackForm" class="panel">
+          <input type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="form-row">
+            <div class="field">
+              <label for="fbName">Nama (opsional)</label>
+              <input id="fbName" name="name" class="input" type="text" placeholder="Nama Anda" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="fbEmail">Email (opsional)</label>
+              <input id="fbEmail" name="email" class="input" type="email" placeholder="email@contoh.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="fbType">Kategori</label>
+            <select id="fbType" name="type" class="select">
+              <option value="Fitur">Usul Fitur</option>
+              <option value="Bug">Laporan Bug</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fbMessage">Pesan</label>
+            <textarea id="fbMessage" name="message" class="textarea" required minlength="5" maxlength="1500" placeholder="Tuliskan saran atau kendala yang Anda temui..."></textarea>
+          </div>
+          <div id="fbError" class="field-error" role="alert"></div>
+          <button type="submit" class="btn btn-primary" id="fbSubmitBtn">Kirim Saran</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col footer-brand">
+          <a class="brand" href="index.html">
+            <img class="brand-logo brand-logo-light" src="assets/softsmith.png" width="34" height="34" alt="Logo SoftSmith" />
+            <img class="brand-logo brand-logo-dark" src="assets/softsmith-dark.png" width="34" height="34" alt="Logo SoftSmith" />
+            <span>SoftSmith</span>
+          </a>
+          <p>Aplikasi inventori, FEFO, dan kasir untuk UMKM. Gratis, dibuat untuk pemilik toko yang ingin tahu angka sebenarnya.</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Produk">
+          <strong>Produk</strong>
+          <ul class="footer-links">
+            <li><a href="#alur-kerja">Alur Kerja</a></li>
+            <li><a href="#cara-mulai">Cara Mulai</a></li>
+            <li><a href="#demo-scanner">Coba Scanner</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="Bantuan">
+          <strong>Bantuan</strong>
+          <ul class="footer-links">
+            <li><a href="#kotak-saran">Kotak Saran</a></li>
+            <li><a href="pages/login.html">Masuk</a></li>
+            <li><a href="pages/register.html">Daftar</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="Legal">
+          <strong>Legal</strong>
+          <ul class="footer-links">
+            <li><a href="pages/privacy.html">Kebijakan Privasi</a></li>
+            <li><a href="pages/terms.html">Syarat &amp; Ketentuan</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footerYear">2025</span> SoftSmith. Aplikasi inventori, FEFO, dan kasir untuk UMKM.</span>
+        <span class="footer-version">v1.0.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="back-to-top no-print" id="backToTop" aria-label="Kembali ke atas" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="mobile-cta no-print" role="region" aria-label="Ajakan mendaftar">
+    <span>Gratis, tanpa kartu kredit</span>
+    <button type="button" class="btn btn-primary btn-sm" data-open-signup>Daftar Gratis</button>
+  </div>
+
+  <div class="cookie-banner no-print" id="cookieBanner" hidden role="region" aria-label="Pemberitahuan cookie">
+    <span>Kami memakai cookie untuk analitik dasar agar situs berfungsi lebih baik.</span>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-ghost btn-sm" data-cookie-deny>Menolak</button>
+      <button type="button" class="btn btn-primary btn-sm" data-cookie-accept>Terima</button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/hdd.js"></script>
+  <script src="js/auth-guard.js"></script>
+  <script src="js/scanner.js"></script>
+  <script>
+    window.AuthGuard.redirectIfAuthenticated('pages/dashboard.html');
+    document.getElementById('landingThemeBtn').addEventListener('click', window.HDD.toggleTheme);
+
+    const scanner = window.SoftSmithScanner.initScanner({
+      container: document.getElementById('landingScanner'),
+      onDetected(code) {
+        document.getElementById('landingScanOutput').textContent = `Barcode terbaca: ${code}`;
+        window.HDD.toast(`Barcode terdeteksi: ${code}`, 'ok');
+      },
+    });
+
+    document.getElementById('testBeepBtn').addEventListener('click', () => {
+      if (!window.SoftSmithScanner.isSoundEnabled()) {
+        window.HDD.toast('Suara scan sedang nonaktif. Centang "Suara scan" untuk mendengar.', 'warn');
+        return;
+      }
+      window.SoftSmithScanner.playBeep();
+      window.HDD.toast('Suara beep diputar.', 'info');
+    });
+
+    function openSignupModal() {
+      window.HDD.openModal({
+        title: 'Buat Akun Toko SoftSmith',
+        contentHtml: `
+          <form id="signupModalForm">
+            <div class="field">
+              <label for="mStore">Nama Usaha</label>
+              <input id="mStore" class="input" name="namaUsaha" required minlength="2" placeholder="Contoh: Toko Maju Jaya" />
+            </div>
+            <div class="field">
+              <label for="mEmail">Email</label>
+              <input id="mEmail" class="input" name="email" type="email" required placeholder="email@contoh.com" />
+            </div>
+            <div class="field">
+              <label for="mPass">Password (minimal 8 karakter)</label>
+              <input id="mPass" class="input" name="password" type="password" required minlength="8" />
+            </div>
+            <div class="field-error" id="mErr" role="alert"></div>
+            <div class="modal-footer">
+              <a class="btn btn-ghost" href="pages/login.html">Sudah punya akun</a>
+              <button type="submit" class="btn btn-primary" id="mSubmit">Daftar dan Masuk</button>
+            </div>
+          </form>
+        `,
+        onMount(modal) {
+          const form = modal.querySelector('#signupModalForm');
+          const err = modal.querySelector('#mErr');
+          const btn = modal.querySelector('#mSubmit');
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            err.textContent = '';
+            btn.disabled = true;
+            btn.textContent = 'Mendaftarkan...';
+            try {
+              const fd = new FormData(form);
+              const data = await window.SoftSmithAPI.request('/api/auth/register', {
+                method: 'POST',
+                skipRedirect: true,
+                body: JSON.stringify({
+                  namaUsaha: fd.get('namaUsaha'),
+                  email: fd.get('email'),
+                  password: fd.get('password'),
+                }),
+              });
+              window.SoftSmithAPI.saveSession(data);
+              location.href = 'pages/dashboard.html';
+            } catch (error) {
+              err.textContent = error.message;
+              btn.disabled = false;
+              btn.textContent = 'Daftar dan Masuk';
+            }
+          });
+        },
+      });
+    }
+    window.openSignupModal = openSignupModal;
+
+    const fbForm = document.getElementById('landingFeedbackForm');
+    const fbErr = document.getElementById('fbError');
+    const fbBtn = document.getElementById('fbSubmitBtn');
+    fbForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      fbErr.textContent = '';
+      fbBtn.disabled = true;
+      fbBtn.textContent = 'Mengirim...';
+      try {
+        const fd = new FormData(fbForm);
+        await window.SoftSmithAPI.request('/api/feedback', {
+          method: 'POST',
+          skipRedirect: true,
+          body: JSON.stringify({
+            name: fd.get('name'),
+            email: fd.get('email'),
+            type: fd.get('type'),
+            message: fd.get('message'),
+            website: fd.get('website'),
+          }),
+        });
+        fbForm.reset();
+        window.HDD.toast('Terima kasih, saran Anda sudah tersimpan.', 'ok');
+      } catch (err) {
+        fbErr.textContent = err.message;
+      } finally {
+        fbBtn.disabled = false;
+        fbBtn.textContent = 'Kirim Saran';
+      }
+    });
+  </script>
+
+  <script src="js/landing-extras.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Keuangan | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Keuangan & Biaya Operasional</h1>
+        <p class="page-subtitle">Pantau arus kas masuk, pengeluaran restock, biaya operasional, dan laba bersih.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="exportFinXlsxBtn">Unduh Excel Keuangan</button>
+        <button type="button" class="btn btn-secondary" id="exportFinBtn">Unduh CSV Keuangan</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label for="fromDate" class="field-hint">Dari</label>
+      <input id="fromDate" type="date" class="input" />
+      <label for="toDate" class="field-hint">Sampai</label>
+      <input id="toDate" type="date" class="input" />
+      <select id="typeFilter" class="select" aria-label="Tipe transaksi">
+        <option value="">Semua tipe</option>
+        <option value="income">Pemasukan</option>
+        <option value="expense">Pengeluaran</option>
+      </select>
+      <button type="button" class="btn btn-secondary" id="applyFilterBtn">Terapkan</button>
+    </div>
+
+    <section class="metrics-strip">
+      <div class="metric-cell"><div class="metric-label">Total Pemasukan</div><div class="metric-value" id="finIncome">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Total Pengeluaran</div><div class="metric-value" id="finExpense">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Laba Kotor</div><div class="metric-value" id="finGross">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Laba Bersih</div><div class="metric-value" id="finNet">-</div></div>
+    </section>
+
+    <div class="split-grid">
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Arus Kas</h2>
+        <div id="entriesContainer"><div class="skeleton"></div><div class="skeleton"></div></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Catat Biaya Operasional</h2>
+        <form id="opCostForm" style="margin-bottom:18px;">
+          <div class="form-row">
+            <div class="field">
+              <label for="opKat">Kategori</label>
+              <input id="opKat" name="kategori" class="input" required placeholder="Listrik, Sewa, Gaji" />
+            </div>
+            <div class="field">
+              <label for="opAmt">Nominal (Rp)</label>
+              <input id="opAmt" name="amount" type="number" min="0" class="input num" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="opDate">Tanggal</label>
+              <input id="opDate" name="tanggal" type="date" class="input" required />
+            </div>
+            <div class="field">
+              <label for="opNote">Catatan</label>
+              <input id="opNote" name="catatan" class="input" placeholder="Opsional" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Biaya</button>
+        </form>
+        <h3 class="panel-title" style="margin-bottom:10px;font-size:0.95rem;">Daftar Biaya Operasional</h3>
+        <div id="opListContainer"><div class="skeleton"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    function getRangeQs() {
+      const qs = new URLSearchParams();
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      return qs;
+    }
+
+    async function loadAll() {
+      const qs = getRangeQs();
+      const type = document.getElementById('typeFilter').value;
+      const entryQs = new URLSearchParams(qs);
+      if (type) entryQs.set('type', type);
+
+      try {
+        const [summary, entries, opCosts] = await Promise.all([
+          window.SoftSmithAPI.request(`/api/finance/summary?${qs}`),
+          window.SoftSmithAPI.request(`/api/finance?${entryQs}`),
+          window.SoftSmithAPI.request(`/api/operational-costs?${qs}`),
+        ]);
+
+        document.getElementById('finIncome').textContent = window.HDD.formatRupiah(summary.totalIncome);
+        document.getElementById('finExpense').textContent = window.HDD.formatRupiah(summary.totalExpense);
+        document.getElementById('finGross').textContent = window.HDD.formatRupiah(summary.grossProfit);
+        document.getElementById('finNet').textContent = window.HDD.formatRupiah(summary.netProfit);
+
+        const entriesEl = document.getElementById('entriesContainer');
+        entriesEl.innerHTML = entries.items.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Tipe</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>
+              ${entries.items.map((e) => `
+                <tr>
+                  <td>${window.HDD.formatDate(e.createdAt)}</td>
+                  <td><span class="badge ${e.type === 'income' ? 'badge-ok' : 'badge-warn'}">${e.type === 'income' ? 'Masuk' : 'Keluar'}</span></td>
+                  <td>${window.HDD.escapeHtml(e.note || e.refType)}</td>
+                  <td class="num">${window.HDD.formatRupiah(e.amount)}</td>
+                </tr>`).join('')}
+            </tbody></table></div>`
+          : `<div class="state-box"><strong>Belum ada catatan arus kas</strong><span>Pemasukan penjualan dan pengeluaran restock akan muncul di sini.</span></div>`;
+
+        const opEl = document.getElementById('opListContainer');
+        opEl.innerHTML = opCosts.items.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Nominal</th><th></th></tr></thead><tbody>
+              ${opCosts.items.map((c) => `
+                <tr>
+                  <td>${window.HDD.formatDate(c.tanggal)}</td>
+                  <td><strong>${window.HDD.escapeHtml(c.kategori)}</strong><div class="field-hint">${window.HDD.escapeHtml(c.catatan || '')}</div></td>
+                  <td class="num">${window.HDD.formatRupiah(c.amount)}</td>
+                  <td><button type="button" class="btn btn-danger btn-sm" data-del-op="${c.id}">Hapus</button></td>
+                </tr>`).join('')}
+            </tbody></table></div>`
+          : `<div class="state-box" style="padding:18px 0;"><strong>Belum ada biaya operasional</strong></div>`;
+
+        opEl.querySelectorAll('[data-del-op]').forEach((btn) => btn.addEventListener('click', async () => {
+          const ok = await window.HDD.confirmDialog({ title: 'Hapus Biaya', message: 'Hapus catatan biaya operasional ini?', confirmLabel: 'Hapus', danger: true });
+          if (!ok) return;
+          try {
+            await window.SoftSmithAPI.request(`/api/operational-costs/${btn.dataset.delOp}`, { method: 'DELETE' });
+            window.HDD.toast('Biaya operasional dihapus.', 'ok');
+            loadAll();
+          } catch (err) {
+            window.HDD.toast(err.message, 'err');
+          }
+        }));
+      } catch (err) {
+        window.HDD.toast(err.message, 'err');
+      }
+    }
+
+    window.SoftSmithApp.bootstrap(() => {
+      document.getElementById('opDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('applyFilterBtn').addEventListener('click', loadAll);
+      document.getElementById('exportFinXlsxBtn').addEventListener('click', () => {
+        window.SoftSmithAPI.downloadFile(`/api/reports/finance.xlsx?${getRangeQs()}`, 'laporan-keuangan.xlsx').catch((e) => window.HDD.toast(e.message, 'err'));
+      });
+      document.getElementById('exportFinBtn').addEventListener('click', () => {
+        window.SoftSmithAPI.downloadFile(`/api/reports/finance.csv?${getRangeQs()}`, 'laporan-keuangan.csv').catch((e) => window.HDD.toast(e.message, 'err'));
+      });
+      document.getElementById('opCostForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await window.SoftSmithAPI.request('/api/operational-costs', {
+            method: 'POST',
+            body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
+          });
+          e.target.reset();
+          document.getElementById('opDate').value = new Date().toISOString().slice(0, 10);
+          window.HDD.toast('Biaya operasional disimpan.', 'ok');
+          loadAll();
+        } catch (err) {
+          window.HDD.toast(err.message, 'err');
+        }
+      });
+      loadAll();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id               String            @id @default(cuid())
+  namaUsaha        String            @map("nama_usaha")
+  alamat           String?
+  telepon          String?
+  createdAt        DateTime          @default(now()) @map("created_at")
+  users            User[]
+  products         Product[]
+  sales            Sale[]
+  restocks         Restock[]
+  financeEntries   FinanceEntry[]
+  operationalCosts OperationalCost[]
+  notifications    Notification[]
+  alertSetting     AlertSetting?
+  feedbacks        Feedback[]
+  aiConversations  AiConversation[]
+
+  salePriceAudits  SalePriceAudit[]
+
+  @@map("stores")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  nama            String
+  email           String           @unique
+  passwordHash    String           @map("password_hash")
+  storeId         String           @map("store_id")
+  role            String           @default("owner")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  store           Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  refreshTokens   RefreshToken[]
+  feedbacks       Feedback[]
+  aiConversations AiConversation[]
+  salePriceAudits SalePriceAudit[]
+
+  @@index([storeId])
+  @@map("users")
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  storeId        String          @map("store_id")
+  nama           String
+  kategori       String          @default("Umum")
+  satuan         String          @default("PCS")
+  barcode        String?
+  hargaJual      Int             @map("harga_jual")
+  minStock       Int?            @map("min_stock")
+  imageUrl       String?         @map("image_url")
+  archivedAt     DateTime?       @map("archived_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  store          Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  batches        Batch[]
+  stockMovements StockMovement[]
+  saleItems      SaleItem[]
+  restocks       Restock[]
+  priceAudits    SalePriceAudit[]
+
+  @@index([storeId])
+  @@index([barcode])
+  @@index([storeId, barcode])
+  @@map("products")
+}
+
+model Batch {
+  id             String          @id @default(cuid())
+  productId      String          @map("product_id")
+  kodeBatch      String          @map("kode_batch")
+  restockDate    DateTime?       @map("restock_date") @db.Date
+  qty            Int
+  expiryDate     DateTime?       @map("expiry_date") @db.Date
+  hargaBeli      Int             @map("harga_beli")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  stockMovements StockMovement[]
+  saleItems      SaleItem[]
+  restocks       Restock[]
+
+  @@index([productId])
+  @@index([expiryDate])
+  @@index([restockDate])
+  @@map("batches")
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  batchId   String   @map("batch_id")
+  tipe      String
+  qty       Int
+  refType   String   @map("ref_type")
+  refId     String   @map("ref_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([batchId])
+  @@map("stock_movements")
+}
+
+model Sale {
+  id                     String           @id @default(cuid())
+  storeId                String           @map("store_id")
+  subtotalBeforeDiscount Int?             @map("subtotal_before_discount")
+  totalDiscount          Int              @default(0) @map("total_discount")
+  total                  Int
+  totalCost              Int              @map("total_cost")
+  paymentMethod          String           @map("payment_method")
+  paidAmount             Int              @map("paid_amount")
+  change                 Int
+  createdAt              DateTime         @default(now()) @map("created_at")
+  store                  Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items                  SaleItem[]
+  priceAudits            SalePriceAudit[]
+
+  @@index([storeId])
+  @@index([createdAt])
+  @@map("sales")
+}
+
+model SaleItem {
+  id                  String  @id @default(cuid())
+  saleId              String  @map("sale_id")
+  productId           String  @map("product_id")
+  batchId             String  @map("batch_id")
+  qty                 Int
+  originalPrice       Int?    @map("original_price")
+  discountType        String? @map("discount_type")
+  discountValue       Int?    @map("discount_value")
+  discountAmount      Int     @default(0) @map("discount_amount")
+  priceOverrideReason String? @map("price_override_reason")
+  price               Int
+  cost                Int
+  subtotal            Int
+  sale                Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product             Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch               Batch   @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_items")
+}
+
+model SalePriceAudit {
+  id             String   @id @default(cuid())
+  storeId        String   @map("store_id")
+  saleId         String   @map("sale_id")
+  productId      String   @map("product_id")
+  userId         String?  @map("user_id")
+  originalPrice  Int      @map("original_price")
+  finalPrice     Int      @map("final_price")
+  discountType   String?  @map("discount_type")
+  discountValue  Int?     @map("discount_value")
+  discountAmount Int      @default(0) @map("discount_amount")
+  reason         String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  sale           Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([storeId])
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_price_audits")
+}
+
+model Restock {
+  id        String   @id @default(cuid())
+  storeId   String   @map("store_id")
+  productId String   @map("product_id")
+  batchId   String   @map("batch_id")
+  qty       Int
+  hargaBeli Int      @map("harga_beli")
+  total     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@index([storeId])
+  @@index([createdAt])
+  @@map("restocks")
+}
+
+model FinanceEntry {
+  id        String   @id @default(cuid())
+  storeId   String   @map("store_id")
+  type      String
+  amount    Int
+  refType   String   @map("ref_type")
+  refId     String   @map("ref_id")
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@index([createdAt])
+  @@map("finance_entries")
+}
+
+model OperationalCost {
+  id       String   @id @default(cuid())
+  storeId  String   @map("store_id")
+  kategori String
+  amount   Int
+  tanggal  DateTime @db.Date
+  catatan  String?
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@index([tanggal])
+  @@map("operational_costs")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  storeId   String   @map("store_id")
+  type      String
+  refId     String   @map("ref_id")
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+model AlertSetting {
+  storeId             String @id @map("store_id")
+  lowStockThreshold   Int    @default(10) @map("low_stock_threshold")
+  expiryDaysThreshold Int    @default(30) @map("expiry_days_threshold")
+  maxDiscountPercent  Int    @default(100) @map("max_discount_percent")
+  store               Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("alert_settings")
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  storeId   String?  @map("store_id")
+  name      String?
+  email     String?
+  type      String   @default("Lainnya")
+  message   String
+  status    String   @default("Baru")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  store     Store?   @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@index([storeId])
+  @@map("feedbacks")
+}
+
+model AiConversation {
+  id        String      @id @default(cuid())
+  userId    String      @map("user_id")
+  storeId   String      @map("store_id")
+  title     String      @default("Percakapan Baru")
+  createdAt DateTime    @default(now()) @map("created_at")
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+
+  @@index([userId, storeId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String         @map("conversation_id")
+  role           String
+  content        String
+  tokens         Int            @default(0)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("ai_messages")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  revoked   Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}

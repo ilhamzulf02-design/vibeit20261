@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kotak Saran | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Kotak Saran</h1>
+        <p class="page-subtitle">Laporkan kendala atau kirim ide fitur agar SoftSmith makin sesuai kebutuhan toko.</p>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Kirim Saran Baru</h2>
+        <form id="feedbackForm">
+          <input type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="field">
+            <label for="type">Kategori</label>
+            <select id="type" name="type" class="select">
+              <option value="Fitur">Usul Fitur</option>
+              <option value="Bug">Laporan Bug</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="email">Kontak Email (opsional)</label>
+            <input id="email" name="email" type="email" class="input" placeholder="email@contoh.com" />
+          </div>
+          <div class="field">
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" class="textarea" required minlength="5" maxlength="1500" placeholder="Jelaskan kendala atau saran Anda..."></textarea>
+          </div>
+          <div id="fbErr" class="field-error" role="alert"></div>
+          <button type="submit" class="btn btn-primary" id="fbBtn">Kirim Saran</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Riwayat Saran Anda</h2>
+        <div id="fbHistory"><div class="skeleton"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    async function loadHistory() {
+      const el = document.getElementById('fbHistory');
+      try {
+        const data = await window.SoftSmithAPI.request('/api/feedback');
+        if (!data.items.length) {
+          el.innerHTML = `<div class="state-box"><strong>Belum ada saran yang dikirim</strong><span>Gunakan form di samping untuk mengirim masukan pertama.</span></div>`;
+          return;
+        }
+        el.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Kategori</th><th>Pesan</th><th>Status</th></tr></thead>
+              <tbody>
+                ${data.items.map((f) => `
+                  <tr>
+                    <td>${window.HDD.formatDate(f.createdAt)}</td>
+                    <td>${window.HDD.escapeHtml(f.type)}</td>
+                    <td>${window.HDD.escapeHtml(f.message)}</td>
+                    <td><span class="badge ${f.status === 'Selesai' ? 'badge-ok' : 'badge-neutral'}">${window.HDD.escapeHtml(f.status)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        el.innerHTML = `<div class="state-box"><strong>Gagal memuat riwayat</strong><span>${window.HDD.escapeHtml(err.message)}</span></div>`;
+      }
+    }
+
+    window.SoftSmithApp.bootstrap((user) => {
+      document.getElementById('email').value = user.email || '';
+      document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('fbErr');
+        const btn = document.getElementById('fbBtn');
+        errEl.textContent = '';
+        btn.disabled = true;
+        try {
+          const fd = new FormData(e.target);
+          await window.SoftSmithAPI.request('/api/feedback', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: user.nama,
+              email: fd.get('email'),
+              type: fd.get('type'),
+              message: fd.get('message'),
+              website: fd.get('website'),
+            }),
+          });
+          e.target.reset();
+          document.getElementById('email').value = user.email || '';
+          window.HDD.toast('Saran berhasil dikirim.', 'ok');
+          loadHistory();
+        } catch (err) {
+          errEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      loadHistory();
+    });
+  </script>
+</body>
+</html>

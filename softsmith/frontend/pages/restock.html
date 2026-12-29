@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Restock | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Restock Barang</h1>
+        <p class="page-subtitle">Scan barcode atau cari produk untuk menambah stok dan mencatat pengeluaran.</p>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Form Restock</h2>
+        <div id="restockScanner" style="margin-bottom:14px;"></div>
+        <div class="toolbar" style="margin-bottom:14px;">
+          <label class="sr-only" for="barcodeLookup">Cari barcode manual</label>
+          <input id="barcodeLookup" class="input" placeholder="Ketik barcode manual..." style="flex:1;" />
+          <button type="button" class="btn btn-secondary" id="findBarcodeBtn">Cari Barcode</button>
+        </div>
+
+        <form id="restockForm">
+          <div class="field">
+            <label for="restockSearchInput">Cari & Pilih Produk</label>
+            <div id="restockProductSearch"></div>
+            <input type="hidden" id="productId" name="productId" required />
+            <span class="field-hint" id="selectedProductInfo">Belum ada produk dipilih.</span>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="restockDate">Tanggal Restock</label>
+              <input id="restockDate" name="restockDate" type="date" class="input" required />
+              <span class="field-hint">Identitas batch otomatis: <strong id="batchDatePreview">-</strong></span>
+            </div>
+            <div class="field">
+              <label for="expiryDate">Tanggal Kedaluwarsa</label>
+              <input id="expiryDate" name="expiryDate" type="date" class="input" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="qty">Jumlah Masuk</label>
+              <input id="qty" name="qty" type="number" min="1" class="input num" required />
+            </div>
+            <div class="field">
+              <label for="hargaBeli">Harga Beli per Unit (Rp)</label>
+              <input id="hargaBeli" name="hargaBeli" type="number" min="0" class="input num" required />
+            </div>
+          </div>
+          <div class="alert-banner alert-banner-ok" style="margin-bottom:14px;">
+            <span>Total pengeluaran restock:</span>
+            <strong class="num" id="totalPreview">Rp 0</strong>
+          </div>
+          <div id="restockErr" class="field-error" role="alert"></div>
+          <button type="submit" class="btn btn-primary" id="restockSubmit">Simpan Restock</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Riwayat Restock</h2>
+          <input id="historyDate" type="date" class="input" aria-label="Filter tanggal restock" style="width:auto;" />
+        </div>
+        <div id="historyContainer">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/product-search.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let catalog = [];
+    let searchCtrl = null;
+
+    function updatePreview() {
+      const q = Number(document.getElementById('qty').value) || 0;
+      const p = Number(document.getElementById('hargaBeli').value) || 0;
+      document.getElementById('totalPreview').textContent = window.HDD.formatRupiah(q * p);
+    }
+
+    function updateBatchPreview() {
+      const d = document.getElementById('restockDate').value;
+      document.getElementById('batchDatePreview').textContent = d || '-';
+    }
+
+    function selectProduct(product) {
+      if (!product) return;
+      document.getElementById('productId').value = product.id;
+      document.getElementById('selectedProductInfo').textContent =
+        `Dipilih: ${product.nama} (stok saat ini: ${product.totalStock} ${product.satuan})`;
+      if (searchCtrl) searchCtrl.setValue(product.nama);
+    }
+
+    async function findByBarcode(code) {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      try {
+        const { product } = await window.SoftSmithAPI.request(`/api/products/barcode/${encodeURIComponent(clean)}`);
+        selectProduct(product);
+        window.SoftSmithScanner.playSuccessBeep();
+        window.HDD.toast(`Produk dipilih: ${product.nama}`, 'ok');
+      } catch (err) {
+        window.SoftSmithScanner.playErrorBeep();
+        window.HDD.toast(err.message, 'warn');
+      }
+    }
+
+    async function loadProductsCatalog() {
+      const data = await window.SoftSmithAPI.request('/api/products?limit=200');
+      catalog = data.items || [];
+    }
+
+    async function loadHistory() {
+      const dateVal = document.getElementById('historyDate').value;
+      const qs = dateVal ? `?from=${dateVal}&to=${dateVal}` : '';
+      const container = document.getElementById('historyContainer');
+      try {
+        const data = await window.SoftSmithAPI.request(`/api/restock${qs}`);
+        if (!data.items.length) {
+          container.innerHTML = `<div class="state-box"><strong>Belum ada riwayat restock</strong><span>Submit form di samping untuk mencatat restock pertama.</span></div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal Restock</th><th>Produk</th><th>Qty</th><th>Harga Beli</th><th>Total</th></tr></thead>
+              <tbody>
+                ${data.items.map((r) => `
+                  <tr>
+                    <td class="num">${window.HDD.escapeHtml(r.batch.restockDate || r.batch.kodeBatch)}</td>
+                    <td><strong>${window.HDD.escapeHtml(r.product.nama)}</strong></td>
+                    <td class="num">${r.qty} ${window.HDD.escapeHtml(r.product.satuan)}</td>
+                    <td class="num">${window.HDD.formatRupiah(r.hargaBeli)}</td>
+                    <td class="num">${window.HDD.formatRupiah(r.total)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="state-box"><strong>Gagal memuat riwayat</strong><span>${window.HDD.escapeHtml(err.message)}</span></div>`;
+      }
+    }
+
+    window.SoftSmithApp.bootstrap(async () => {
+      const restockDateEl = document.getElementById('restockDate');
+      restockDateEl.value = window.HDD.todayDateStr();
+      updateBatchPreview();
+      restockDateEl.addEventListener('change', updateBatchPreview);
+      restockDateEl.addEventListener('input', updateBatchPreview);
+
+      window.SoftSmithScanner.initScanner({
+        container: document.getElementById('restockScanner'),
+        onDetected: findByBarcode,
+      });
+
+      searchCtrl = window.SoftSmithProductSearch.initProductSearch({
+        container: document.getElementById('restockProductSearch'),
+        placeholder: 'Ketik minimal 1 huruf nama produk atau barcode...',
+        emptyMessage: 'Tidak ada produk aktif yang cocok.',
+        getCatalog: () => catalog,
+        onSelect: (p) => selectProduct(p),
+      });
+
+      const bcInput = document.getElementById('barcodeLookup');
+      document.getElementById('findBarcodeBtn').addEventListener('click', () => findByBarcode(bcInput.value));
+      bcInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          findByBarcode(bcInput.value);
+        }
+      });
+
+      document.getElementById('qty').addEventListener('input', updatePreview);
+      document.getElementById('hargaBeli').addEventListener('input', updatePreview);
+      document.getElementById('historyDate').addEventListener('change', loadHistory);
+
+      document.getElementById('restockForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('restockErr');
+        const btn = document.getElementById('restockSubmit');
+        errEl.textContent = '';
+
+        const productId = document.getElementById('productId').value;
+        if (!productId) {
+          errEl.textContent = 'Pilih produk terlebih dahulu dari pencarian atau scan barcode.';
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const fd = new FormData(e.target);
+          await window.SoftSmithAPI.request('/api/restock', {
+            method: 'POST',
+            body: JSON.stringify(Object.fromEntries(fd.entries())),
+          });
+          window.HDD.toast('Restock berhasil dicatat.', 'ok');
+          e.target.reset();
+          document.getElementById('productId').value = '';
+          document.getElementById('selectedProductInfo').textContent = 'Belum ada produk dipilih.';
+          searchCtrl.clear();
+          restockDateEl.value = window.HDD.todayDateStr();
+          updateBatchPreview();
+          updatePreview();
+          await Promise.all([loadProductsCatalog(), loadHistory()]);
+        } catch (err) {
+          errEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      await Promise.all([loadProductsCatalog(), loadHistory()]);
+    });
+  </script>
+</body>
+</html>

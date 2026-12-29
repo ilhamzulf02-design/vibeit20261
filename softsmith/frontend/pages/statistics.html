@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Statistik | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Statistik Penjualan</h1>
+        <p class="page-subtitle">Grafik omzet harian, produk paling laku, dan ringkasan per bulan.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="monthSelect" class="select" aria-label="Pilih bulan" style="width:auto;"></select>
+        <select id="yearSelect" class="select" aria-label="Pilih tahun" style="width:auto;"></select>
+        <button type="button" class="btn btn-secondary" id="exportXlsxBtn">Unduh Excel</button>
+        <button type="button" class="btn btn-secondary" id="exportCsvBtn">Unduh CSV</button>
+      </div>
+    </div>
+
+    <section class="metrics-strip">
+      <div class="metric-cell"><div class="metric-label">Total Penjualan</div><div class="metric-value" id="stRev">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Laba Kotor</div><div class="metric-value" id="stGross">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Laba Bersih</div><div class="metric-value" id="stNet">-</div></div>
+      <div class="metric-cell"><div class="metric-label">Transaksi</div><div class="metric-value" id="stTx">-</div></div>
+    </section>
+
+    <div class="split-grid">
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Tren Penjualan Harian</h2>
+        <div id="dailyChart"><div class="skeleton"></div></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title" style="margin-bottom:14px;">Produk Paling Laku Bulan Ini</h2>
+        <div id="topProducts"><div class="skeleton"></div></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px;">
+      <h2 class="panel-title" style="margin-bottom:14px;">Penjualan per Kategori</h2>
+      <div id="categoryStats"><div class="skeleton"></div></div>
+    </section>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function drawDailyChart(days) {
+      const el = document.getElementById('dailyChart');
+      const total = days.reduce((s, d) => s + d.revenue, 0);
+      if (total === 0) {
+        el.innerHTML = `<div class="state-box"><strong>Belum ada penjualan pada bulan ini</strong><span>Pilih bulan lain atau catat transaksi di halaman Penjualan.</span></div>`;
+        return;
+      }
+      const maxVal = Math.max(...days.map((d) => d.revenue), 1);
+      const w = 620;
+      const h = 210;
+      const step = (w - 30) / days.length;
+      const bars = days.map((d, i) => {
+        const bh = Math.max(d.revenue > 0 ? 4 : 1, Math.round((d.revenue / maxVal) * 155));
+        const x = 18 + i * step;
+        const y = 178 - bh;
+        return `
+          <rect x="${x}" y="${y}" width="${Math.max(4, step - 3)}" height="${bh}" rx="2" fill="${d.revenue > 0 ? 'var(--accent)' : 'var(--border)'}">
+            <title>Tgl ${d.day}: ${window.HDD.formatRupiah(d.revenue)} (${d.transactions} transaksi)</title>
+          </rect>
+          ${d.day === 1 || d.day % 5 === 0 ? `<text x="${x + step / 2}" y="198" text-anchor="middle" font-size="10" fill="var(--muted)">${d.day}</text>` : ''}
+        `;
+      }).join('');
+      el.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik tren penjualan harian">${bars}</svg>`;
+    }
+
+    async function loadStats() {
+      const year = Number(document.getElementById('yearSelect').value);
+      const month = Number(document.getElementById('monthSelect').value);
+      try {
+        const [monthly, daily, top, cats] = await Promise.all([
+          window.SoftSmithAPI.request(`/api/stats/monthly?year=${year}`),
+          window.SoftSmithAPI.request(`/api/stats/daily?year=${year}&month=${month}`),
+          window.SoftSmithAPI.request(`/api/stats/top-products?year=${year}&month=${month}&limit=10`),
+          window.SoftSmithAPI.request(`/api/stats/category?year=${year}&month=${month}`),
+        ]);
+
+        const m = monthly.months.find((x) => x.month === month) || { totalIncome: 0, grossProfit: 0, netProfit: 0, transactions: 0 };
+        document.getElementById('stRev').textContent = window.HDD.formatRupiah(m.totalIncome);
+        document.getElementById('stGross').textContent = window.HDD.formatRupiah(m.grossProfit);
+        document.getElementById('stNet').textContent = window.HDD.formatRupiah(m.netProfit);
+        document.getElementById('stTx').textContent = m.transactions;
+
+        drawDailyChart(daily.days || []);
+
+        document.getElementById('topProducts').innerHTML = top.items.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Terjual</th><th>Omzet</th></tr></thead><tbody>
+              ${top.items.map((it) => `<tr><td><strong>${window.HDD.escapeHtml(it.nama)}</strong></td><td class="num">${it.qty} ${window.HDD.escapeHtml(it.satuan)}</td><td class="num">${window.HDD.formatRupiah(it.revenue)}</td></tr>`).join('')}
+            </tbody></table></div>`
+          : `<div class="state-box"><strong>Belum ada data produk terjual</strong></div>`;
+
+        document.getElementById('categoryStats').innerHTML = cats.items.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Kategori</th><th>Qty Terjual</th><th>Omzet</th></tr></thead><tbody>
+              ${cats.items.map((c) => `<tr><td>${window.HDD.escapeHtml(c.kategori)}</td><td class="num">${c.qty}</td><td class="num">${window.HDD.formatRupiah(c.revenue)}</td></tr>`).join('')}
+            </tbody></table></div>`
+          : `<div class="state-box"><strong>Belum ada data kategori pada bulan ini</strong></div>`;
+      } catch (err) {
+        window.HDD.toast(err.message, 'err');
+      }
+    }
+
+    window.SoftSmithApp.bootstrap(() => {
+      const now = new Date();
+      const mSel = document.getElementById('monthSelect');
+      const ySel = document.getElementById('yearSelect');
+      mSel.innerHTML = MONTH_NAMES.map((n, i) => `<option value="${i + 1}">${n}</option>`).join('');
+      mSel.value = now.getUTCMonth() + 1;
+      for (let y = now.getUTCFullYear(); y >= now.getUTCFullYear() - 3; y--) {
+        ySel.innerHTML += `<option value="${y}">${y}</option>`;
+      }
+      mSel.addEventListener('change', loadStats);
+      ySel.addEventListener('change', loadStats);
+      const rangeStr = () => {
+        const y = Number(ySel.value);
+        const m = String(Number(mSel.value)).padStart(2, '0');
+        const lastDay = new Date(Date.UTC(y, Number(mSel.value), 0)).getUTCDate();
+        return { y, m, qs: `from=${y}-${m}-01&to=${y}-${m}-${lastDay}` };
+      };
+      document.getElementById('exportXlsxBtn').addEventListener('click', () => {
+        const { y, m, qs } = rangeStr();
+        window.SoftSmithAPI.downloadFile(`/api/reports/sales.xlsx?${qs}`, `penjualan-${y}-${m}.xlsx`).catch((e) => window.HDD.toast(e.message, 'err'));
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const { y, m, qs } = rangeStr();
+        window.SoftSmithAPI.downloadFile(`/api/reports/sales.csv?${qs}`, `penjualan-${y}-${m}.csv`).catch((e) => window.HDD.toast(e.message, 'err'));
+      });
+      loadStats();
+    });
+  </script>
+</body>
+</html>

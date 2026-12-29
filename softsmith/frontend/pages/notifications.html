@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Notifikasi | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Notifikasi & Ambang Peringatan</h1>
+        <p class="page-subtitle">Pantau stok menipis, batch mendekati kedaluwarsa, dan atur batas pengingat toko.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="settingsBtn">Atur Ambang</button>
+        <button type="button" class="btn btn-primary" id="readAllBtn">Tandai Semua Dibaca</button>
+      </div>
+    </div>
+
+    <div class="split-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Peringatan Aktif Saat Ini</h2>
+        </div>
+        <div id="activeAlerts"><div class="skeleton"></div></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Riwayat Notifikasi</h2>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="tabUnread">Belum dibaca</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tabAll">Semua</button>
+          </div>
+        </div>
+        <div id="notifHistory"><div class="skeleton"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let cachedData = null;
+    let onlyUnread = true;
+
+    function renderNotifications() {
+      if (!cachedData) return;
+      const activeEl = document.getElementById('activeAlerts');
+      const items = [
+        ...cachedData.expired.map((x) => ({ badge: 'kedaluwarsa', msg: x.message })),
+        ...cachedData.expiringSoon.map((x) => ({ badge: 'segera', msg: x.message })),
+        ...cachedData.lowStock.map((x) => ({ badge: 'menipis', msg: x.message })),
+      ];
+      activeEl.innerHTML = items.length
+        ? items.map((i) => `<div class="notif-item" style="display:flex;gap:10px;align-items:flex-start;">${window.HDD.statusBadge(i.badge)}<span>${window.HDD.escapeHtml(i.msg)}</span></div>`).join('')
+        : `<div class="state-box"><strong>Semua stok aman</strong><span>Tidak ada produk menipis atau mendekati kedaluwarsa.</span></div>`;
+
+      const listEl = document.getElementById('notifHistory');
+      const rows = (cachedData.notifications || []).filter((n) => !onlyUnread || !n.isRead);
+      listEl.innerHTML = rows.length
+        ? rows.map((n) => `
+          <div class="notif-item ${n.isRead ? '' : 'unread'}" style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+            <div>
+              <div>${window.HDD.escapeHtml(n.message)}</div>
+              <div class="field-hint">${window.HDD.formatDate(n.createdAt)}</div>
+            </div>
+            ${!n.isRead ? `<button type="button" class="btn btn-secondary btn-sm" data-read="${n.id}">Baca</button>` : ''}
+          </div>
+        `).join('')
+        : `<div class="state-box"><strong>${onlyUnread ? 'Tidak ada notifikasi belum dibaca' : 'Belum ada riwayat notifikasi'}</strong></div>`;
+
+      listEl.querySelectorAll('[data-read]').forEach((btn) => btn.addEventListener('click', async () => {
+        try {
+          await window.SoftSmithAPI.request(`/api/alerts/${btn.dataset.read}/read`, { method: 'PATCH' });
+          await loadAlerts();
+          window.SoftSmithApp.refreshAlerts();
+        } catch (err) {
+          window.HDD.toast(err.message, 'err');
+        }
+      }));
+    }
+
+    async function loadAlerts() {
+      try {
+        cachedData = await window.SoftSmithAPI.request('/api/alerts');
+        renderNotifications();
+      } catch (err) {
+        window.HDD.toast(err.message, 'err');
+      }
+    }
+
+    window.SoftSmithApp.bootstrap(() => {
+      document.getElementById('tabUnread').addEventListener('click', () => { onlyUnread = true; renderNotifications(); });
+      document.getElementById('tabAll').addEventListener('click', () => { onlyUnread = false; renderNotifications(); });
+      document.getElementById('readAllBtn').addEventListener('click', async () => {
+        try {
+          await window.SoftSmithAPI.request('/api/alerts/read-all', { method: 'POST' });
+          window.HDD.toast('Semua notifikasi ditandai dibaca.', 'ok');
+          await loadAlerts();
+          window.SoftSmithApp.refreshAlerts();
+        } catch (err) {
+          window.HDD.toast(err.message, 'err');
+        }
+      });
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        const s = cachedData?.settings || { lowStockThreshold: 10, expiryDaysThreshold: 30, maxDiscountPercent: 100 };
+        const { close } = window.HDD.openModal({
+          title: 'Pengaturan Ambang Peringatan',
+          contentHtml: `
+            <form id="alertSettingsForm">
+              <div class="field">
+                <label for="sLow">Batas default stok menipis (global)</label>
+                <input id="sLow" name="lowStockThreshold" type="number" min="0" class="input num" required value="${s.lowStockThreshold}" />
+                <span class="field-hint">Berlaku untuk semua produk yang tidak memiliki batas minimum khusus.</span>
+              </div>
+              <div class="field">
+                <label for="sExp">Peringatkan kedaluwarsa sebelum (hari)</label>
+                <input id="sExp" name="expiryDaysThreshold" type="number" min="1" max="365" class="input num" required value="${s.expiryDaysThreshold}" />
+              </div>
+              <div class="field">
+                <label for="sMaxDisc">Batas maksimum diskon kasir (%)</label>
+                <input id="sMaxDisc" name="maxDiscountPercent" type="number" min="0" max="100" class="input num" required value="${s.maxDiscountPercent ?? 100}" />
+                <span class="field-hint">Berlaku saat kasir mengedit harga atau memberi diskon di halaman Penjualan.</span>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+              </div>
+            </form>
+          `,
+          onMount(modal) {
+            modal.querySelector('#alertSettingsForm').addEventListener('submit', async (e) => {
+              e.preventDefault();
+              try {
+                await window.SoftSmithAPI.request('/api/settings/alerts', {
+                  method: 'PUT',
+                  body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries())),
+                });
+                close();
+                window.HDD.toast('Pengaturan peringatan diperbarui.', 'ok');
+                loadAlerts();
+              } catch (err) {
+                window.HDD.toast(err.message, 'err');
+              }
+            });
+          },
+        });
+      });
+      loadAlerts();
+    });
+  </script>
+</body>
+</html>

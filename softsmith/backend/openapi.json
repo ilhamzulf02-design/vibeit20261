@@ -1,0 +1,51 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SoftSmith API",
+    "version": "1.0.0",
+    "description": "REST API inventori, batch FEFO, kasir, keuangan, statistik, notifikasi kedaluwarsa, feedback, dan AI Assistant untuk UMKM."
+  },
+  "servers": [
+    { "url": "http://localhost:3000", "description": "Local" },
+    { "url": "https://softsmith-api.onrender.com", "description": "Production (Render)" }
+  ],
+  "paths": {
+    "/api/health": { "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } } },
+    "/api/auth/register": { "post": { "summary": "Register user + store" } },
+    "/api/auth/login": { "post": { "summary": "Login and receive access + refresh token" } },
+    "/api/auth/refresh": { "post": { "summary": "Rotate refresh token" } },
+    "/api/auth/logout": { "post": { "summary": "Revoke refresh token" } },
+    "/api/auth/me": { "get": { "summary": "Current user & store" } },
+    "/api/products": { "get": { "summary": "List products" }, "post": { "summary": "Create product" } },
+    "/api/products/generate-barcode": { "post": { "summary": "Generate unique internal Code-128 barcode" } },
+    "/api/products/{id}": { "get": { "summary": "Product detail + batches" }, "put": { "summary": "Update product" }, "delete": { "summary": "Archive product" } },
+    "/api/products/barcode/{code}": { "get": { "summary": "Find product by barcode" } },
+    "/api/products/lookup/{code}": { "get": { "summary": "Lookup barcode in DB or Open Food Facts" } },
+    "/api/restock": { "get": { "summary": "Restock history" }, "post": { "summary": "Atomic restock (batch + stock movement + finance expense)" } },
+    "/api/sales": { "get": { "summary": "Sales history" }, "post": { "summary": "Atomic FEFO checkout" } },
+    "/api/sales/{id}": { "get": { "summary": "Sale receipt detail" } },
+    "/api/finance": { "get": { "summary": "Finance entries" } },
+    "/api/finance/summary": { "get": { "summary": "Revenue, HPP, gross profit, net profit" } },
+    "/api/operational-costs": { "get": { "summary": "List operational costs" }, "post": { "summary": "Create operational cost" } },
+    "/api/operational-costs/{id}": { "put": { "summary": "Update operational cost" }, "delete": { "summary": "Delete operational cost" } },
+    "/api/stats/monthly": { "get": { "summary": "Monthly statistics" } },
+    "/api/stats/daily": { "get": { "summary": "Daily sales trend" } },
+    "/api/stats/top-products": { "get": { "summary": "Top selling products" } },
+    "/api/stats/category": { "get": { "summary": "Category breakdown" } },
+    "/api/reports/sales.csv": { "get": { "summary": "Export sales CSV" } },
+    "/api/reports/sales.xlsx": { "get": { "summary": "Export sales Excel (.xlsx)" } },
+    "/api/reports/finance.csv": { "get": { "summary": "Export finance CSV" } },
+    "/api/reports/finance.xlsx": { "get": { "summary": "Export finance Excel (.xlsx)" } },
+    "/api/reports/stock.csv": { "get": { "summary": "Export stock CSV" } },
+    "/api/reports/stock.xlsx": { "get": { "summary": "Export stock Excel (.xlsx)" } },
+    "/api/alerts": { "get": { "summary": "Active alerts and notifications" } },
+    "/api/alerts/{id}/read": { "patch": { "summary": "Mark notification read" } },
+    "/api/alerts/read-all": { "post": { "summary": "Mark all notifications read" } },
+    "/api/settings/alerts": { "get": { "summary": "Get alert thresholds" }, "put": { "summary": "Update alert thresholds" } },
+    "/api/cron/check-expiry": { "post": { "summary": "Daily expiry check (requires X-Cron-Secret)" } },
+    "/api/feedback": { "post": { "summary": "Submit feedback" }, "get": { "summary": "User feedback history" } },
+    "/api/ai/chat": { "post": { "summary": "Gemini AI Assistant chat with DB tools" } },
+    "/api/ai/conversations": { "get": { "summary": "List AI conversations" } },
+    "/api/ai/conversations/{id}": { "get": { "summary": "Conversation messages" }, "delete": { "summary": "Delete conversation" } }
+  }
+}

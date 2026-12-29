@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard | SoftSmith</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="../css/prd.css" />
+</head>
+<body>
+  <div id="app-root">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard Toko</h1>
+        <p class="page-subtitle">Ringkasan stok, peringatan kedaluwarsa, dan penjualan bulan berjalan.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-secondary" href="restock.html">Catat Restock</a>
+        <a class="btn btn-primary" href="checkout.html">Buka Kasir</a>
+      </div>
+    </div>
+
+    <div id="alertBanners"></div>
+
+    <section class="metrics-strip" aria-label="Indikator toko">
+      <div class="metric-cell">
+        <div class="metric-label">Total Produk Aktif</div>
+        <div class="metric-value" id="kpiProducts">-</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Stok Menipis</div>
+        <div class="metric-value" id="kpiLowStock">-</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Hampir Kedaluwarsa</div>
+        <div class="metric-value" id="kpiExpiring">-</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Penjualan Bulan Ini</div>
+        <div class="metric-value" id="kpiRevenue">-</div>
+      </div>
+    </section>
+
+    <div class="split-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Tren Penjualan 7 Hari Terakhir</h2>
+          <a href="statistics.html" style="font-size:0.86rem;">Lihat statistik lengkap</a>
+        </div>
+        <div id="miniChart">
+          <div class="skeleton"></div>
+          <div class="skeleton" style="width:75%;"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Ringkasan Bulan Ini</h2>
+          <a href="finance.html" style="font-size:0.86rem;">Keuangan</a>
+        </div>
+        <dl id="monthSummary" style="margin:0;display:grid;gap:12px;">
+          <div style="display:flex;justify-content:space-between;"><dt style="color:var(--muted);">Total Penjualan</dt><dd class="num" style="margin:0;font-weight:600;" id="sumRev">-</dd></div>
+          <div style="display:flex;justify-content:space-between;"><dt style="color:var(--muted);">Laba Kotor</dt><dd class="num" style="margin:0;font-weight:600;" id="sumGross">-</dd></div>
+          <div style="display:flex;justify-content:space-between;"><dt style="color:var(--muted);">Laba Bersih</dt><dd class="num" style="margin:0;font-weight:700;color:var(--accent);" id="sumNet">-</dd></div>
+          <div style="display:flex;justify-content:space-between;"><dt style="color:var(--muted);">Jumlah Transaksi</dt><dd class="num" style="margin:0;font-weight:600;" id="sumTx">-</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px;">
+      <div class="panel-header">
+        <h2 class="panel-title">Daftar Produk Ringkas</h2>
+        <a href="products.html" style="font-size:0.86rem;">Kelola semua produk</a>
+      </div>
+      <div id="productsTable">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton" style="width:65%;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/hdd.js"></script>
+  <script src="../js/auth-guard.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    function renderBarChart(days) {
+      const container = document.getElementById('miniChart');
+      if (!days.length) {
+        container.innerHTML = `<div class="state-box"><strong>Belum ada penjualan 7 hari terakhir</strong><span>Catat transaksi pertama di halaman Penjualan untuk melihat tren.</span></div>`;
+        return;
+      }
+      const maxVal = Math.max(...days.map((d) => d.revenue), 1);
+      const width = 520;
+      const height = 200;
+      const barW = Math.floor((width - 40) / days.length) - 10;
+      const bars = days.map((d, idx) => {
+        const x = 28 + idx * ((width - 40) / days.length);
+        const h = Math.max(4, Math.round((d.revenue / maxVal) * 140));
+        const y = 165 - h;
+        const label = d.date.slice(5);
+        return `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="var(--accent)">
+            <title>${label}: ${window.HDD.formatRupiah(d.revenue)}</title>
+          </rect>
+          <text x="${x + barW / 2}" y="186" text-anchor="middle" font-size="11" fill="var(--muted)">${label}</text>
+        `;
+      }).join('');
+      container.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik penjualan 7 hari terakhir">${bars}</svg>`;
+    }
+
+    async function loadDashboard() {
+      const now = new Date();
+      const fromMonth = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-01`;
+      try {
+        const [productsRes, alertsRes, summaryRes, dailyRes] = await Promise.all([
+          window.SoftSmithAPI.request('/api/products?limit=8'),
+          window.SoftSmithAPI.request('/api/alerts'),
+          window.SoftSmithAPI.request(`/api/finance/summary?from=${fromMonth}`),
+          window.SoftSmithAPI.request(`/api/stats/daily?year=${now.getUTCFullYear()}&month=${now.getUTCMonth() + 1}`),
+        ]);
+
+        document.getElementById('kpiProducts').textContent = productsRes.pagination.total;
+        document.getElementById('kpiLowStock').textContent = alertsRes.summary.lowStockCount;
+        document.getElementById('kpiExpiring').textContent = alertsRes.summary.expiringSoonCount + alertsRes.summary.expiredCount;
+        document.getElementById('kpiRevenue').textContent = window.HDD.formatRupiah(summaryRes.totalIncome);
+
+        document.getElementById('sumRev').textContent = window.HDD.formatRupiah(summaryRes.totalIncome);
+        document.getElementById('sumGross').textContent = window.HDD.formatRupiah(summaryRes.grossProfit);
+        document.getElementById('sumNet').textContent = window.HDD.formatRupiah(summaryRes.netProfit);
+        document.getElementById('sumTx').textContent = summaryRes.transactionCount;
+
+        const banners = [];
+        if (alertsRes.summary.expiredCount > 0) {
+          banners.push(`<div class="alert-banner alert-banner-err"><span>Terdapat <strong>${alertsRes.summary.expiredCount}</strong> batch sudah kedaluwarsa. Segera tarik dari rak.</span><a class="btn btn-secondary btn-sm" href="notifications.html">Periksa</a></div>`);
+        }
+        if (alertsRes.summary.expiringSoonCount > 0 || alertsRes.summary.lowStockCount > 0) {
+          banners.push(`<div class="alert-banner alert-banner-warn"><span>${alertsRes.summary.lowStockCount} produk stok menipis dan ${alertsRes.summary.expiringSoonCount} batch hampir kedaluwarsa.</span><a class="btn btn-secondary btn-sm" href="notifications.html">Lihat detail</a></div>`);
+        }
+        document.getElementById('alertBanners').innerHTML = banners.join('');
+
+        const todayNum = now.getUTCDate();
+        const last7 = (dailyRes.days || []).slice(Math.max(0, todayNum - 7), todayNum);
+        renderBarChart(last7);
+
+        const wrap = document.getElementById('productsTable');
+        if (!productsRes.items.length) {
+          wrap.innerHTML = `<div class="state-box"><strong>Belum ada produk di toko</strong><span>Tambahkan produk pertama agar stok dan kasir bisa digunakan.</span><div style="margin-top:12px;"><a class="btn btn-primary btn-sm" href="products.html">Tambah Produk</a></div></div>`;
+        } else {
+          wrap.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Produk</th><th>Kategori</th><th>Stok</th><th>Status Stok</th><th>Kedaluwarsa</th></tr></thead>
+                <tbody>
+                  ${productsRes.items.map((p) => `
+                    <tr>
+                      <td><strong>${window.HDD.escapeHtml(p.nama)}</strong></td>
+                      <td>${window.HDD.escapeHtml(p.kategori)}</td>
+                      <td class="num">${p.totalStock} ${window.HDD.escapeHtml(p.satuan)}</td>
+                      <td>${window.HDD.statusBadge(p.stockStatus)}</td>
+                      <td>${window.HDD.statusBadge(p.expiryStatus)} ${p.nearestExpiry ? `<span class="field-hint">${window.HDD.formatDate(p.nearestExpiry)}</span>` : ''}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('productsTable').innerHTML = `<div class="state-box"><strong>Gagal memuat dashboard</strong><span>${window.HDD.escapeHtml(err.message)}</span><div style="margin-top:12px;"><button class="btn btn-secondary btn-sm" onclick="location.reload()">Muat ulang</button></div></div>`;
+      }
+    }
+
+    window.SoftSmithApp.bootstrap(loadDashboard);
+  </script>
+</body>
+</html>
